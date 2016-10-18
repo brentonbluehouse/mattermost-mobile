@@ -55,7 +55,7 @@ describe('teams reducer', () => {
     });
     describe(`when ${types.FETCH_TEAMS_SUCCESS}`, () => {
         let store;
-        let data = {some: 'thing'};
+        const data = {some: 'thing'};
         let expectedStore;
         before(() => {
             store = reduceTeams(store, {
