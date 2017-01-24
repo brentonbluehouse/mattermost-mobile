@@ -4,13 +4,12 @@
 import {bindActionCreators} from 'redux';
 import {connect} from 'react-redux';
 
+import {goBack} from 'app/actions/navigation';
 import {handleTeamChange} from 'app/actions/views/select_team';
-import {init as websocket} from 'service/actions/websocket';
-import {updateRootStorage, loadTeamStorage} from 'app/actions/storage';
-import {goToChannelView} from 'app/actions/navigation';
+
 import {getCurrentTeam} from 'service/selectors/entities/teams';
 
-import SelectTeamView from './select_team.js';
+import SelectTeam from './select_team.js';
 
 function mapStateToProps(state) {
     return {
@@ -25,13 +24,10 @@ function mapStateToProps(state) {
 function mapDispatchToProps(dispatch) {
     return {
         actions: bindActionCreators({
-            goToChannelView,
-            updateRootStorage,
-            loadTeamStorage,
-            handleTeamChange,
-            websocket
+            goBackToChannelView: goBack,
+            handleTeamChange
         }, dispatch)
     };
 }
 
-export default connect(mapStateToProps, mapDispatchToProps)(SelectTeamView);
+export default connect(mapStateToProps, mapDispatchToProps)(SelectTeam);
