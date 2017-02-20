@@ -11,17 +11,19 @@ import {
 } from 'react-native';
 
 import FormattedText from 'app/components/formatted_text';
-import MemberList from 'app/components/member_list';
+import MemberList from 'app/components/custom_list';
 import SearchBar from 'app/components/search_bar';
-
+import {createMembersSections, loadingText, renderMemberRow} from 'app/utils/member_list';
 import {Constants, RequestStatus} from 'service/constants';
-import {changeOpacity} from 'app/utils/theme';
+import {makeStyleSheetFromTheme, changeOpacity} from 'app/utils/theme';
 
-const style = StyleSheet.create({
-    container: {
-        flex: 1,
-        backgroundColor: '#fff'
-    }
+const getStyleFromTheme = makeStyleSheetFromTheme((theme) => {
+    return StyleSheet.create({
+        container: {
+            flex: 1,
+            backgroundColor: theme.centerChannelBg
+        }
+    });
 });
 
 class MoreDirectMessages extends PureComponent {
@@ -100,6 +102,14 @@ class MoreDirectMessages extends PureComponent {
         this.props.unsubscribeFromHeaderEvent('close');
     }
 
+    searchBarRef = (ref) => {
+        this.searchBar = ref;
+    };
+
+    onSearchButtonPress = () => {
+        this.searchBar.blur();
+    };
+
     searchProfiles = (event) => {
         const term = event.nativeEvent.text;
 
@@ -116,10 +126,10 @@ class MoreDirectMessages extends PureComponent {
     };
 
     cancelSearch = () => {
+        this.props.actions.getProfiles(0);
         this.setState({
             searching: false,
-            page: 0,
-            profiles: []
+            page: 0
         });
     };
 
@@ -140,13 +150,12 @@ class MoreDirectMessages extends PureComponent {
         }
     };
 
-    onSelectMember = (id) => {
+    onSelectMember = async (id) => {
         this.searchBar.blur();
-        this.props.actions.makeDirectChannel(id).
-        then(() => {
-            InteractionManager.runAfterInteractions(() => {
-                this.props.actions.goBack();
-            });
+        await this.props.actions.makeDirectChannel(id);
+
+        InteractionManager.runAfterInteractions(() => {
+            this.props.actions.goBack();
         });
     };
 
@@ -154,7 +163,7 @@ class MoreDirectMessages extends PureComponent {
         const {formatMessage} = this.props.intl;
         const isLoading = (this.props.requestStatus.status === RequestStatus.STARTED) ||
             (this.props.searchRequest.status === RequestStatus.STARTED);
-
+        const style = getStyleFromTheme(this.props.theme);
         const more = this.state.searching ? () => true : this.loadMoreProfiles;
 
         return (
@@ -163,30 +172,31 @@ class MoreDirectMessages extends PureComponent {
                     style={{marginVertical: 5}}
                 >
                     <SearchBar
-                        ref={(ref) => {
-                            this.searchBar = ref;
-                        }}
+                        ref={this.searchBarRef}
                         placeholder={formatMessage({id: 'search_bar.search', defaultMesage: 'Search'})}
                         height={27}
                         fontSize={14}
+                        textColor={this.props.theme.centerChannelColor}
                         hideBackground={true}
-                        textFieldBackgroundColor={changeOpacity(this.props.theme.centerChannelColor, 0.4)}
+                        textFieldBackgroundColor={changeOpacity(this.props.theme.centerChannelColor, 0.07)}
                         onChange={this.searchProfiles}
-                        onSearchButtonPress={() => {
-                            this.searchBar.blur();
-                        }}
+                        onSearchButtonPress={this.onSearchButtonPress}
                         onCancelButtonPress={this.cancelSearch}
                     />
                 </View>
                 <MemberList
-                    members={this.state.profiles}
+                    data={this.state.profiles}
+                    theme={this.props.theme}
                     searching={this.state.searching}
                     onListEndReached={more}
                     preferences={this.props.preferences}
-                    loadingMembers={isLoading}
+                    loading={isLoading}
                     selectable={false}
                     listScrollRenderAheadDistance={50}
+                    createSections={createMembersSections}
+                    renderRow={renderMemberRow}
                     onRowPress={this.onSelectMember}
+                    loadingText={loadingText}
                 />
             </View>
         );
