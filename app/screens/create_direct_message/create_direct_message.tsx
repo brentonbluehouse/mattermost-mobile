@@ -8,11 +8,10 @@ import {Keyboard} from 'react-native';
 import {makeDirectChannel, makeGroupChannel} from '@actions/remote/channel';
 import {useServerUrl} from '@context/server';
 import {t} from '@i18n';
+import MembersModal from '@screens/members_modal';
 import {dismissModal} from '@screens/navigation';
 import {alertErrorWithFallback} from '@utils/draft';
 import {displayUsername} from '@utils/user';
-
-import MembersModal from './members_modal';
 
 const messages = defineMessages({
     dm: {
