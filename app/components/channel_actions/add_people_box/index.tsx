@@ -1,43 +1,19 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
-import React, {useCallback} from 'react';
-import {useIntl} from 'react-intl';
-import {StyleProp, ViewStyle} from 'react-native';
+import {withDatabase} from '@nozbe/watermelondb/DatabaseProvider';
+import withObservables from '@nozbe/with-observables';
 
-import OptionBox from '@components/option_box';
-import {Screens} from '@constants';
-import {dismissBottomSheet, goToScreen, showModal} from '@screens/navigation';
+import {observeCurrentChannel} from '@queries/servers/channel';
 
-type Props = {
-    channelId: string;
-    containerStyle?: StyleProp<ViewStyle>;
-    inModal?: boolean;
-    testID?: string;
-}
+import AddPeopleBox from './add_people_box';
 
-const AddPeopleBox = ({channelId, containerStyle, inModal, testID}: Props) => {
-    const intl = useIntl();
+import type {WithDatabaseArgs} from '@typings/database/database';
 
-    const onAddPeople = useCallback(async () => {
-        const title = intl.formatMessage({id: 'intro.add_people', defaultMessage: 'Add People'});
-        if (inModal) {
-            goToScreen(Screens.CHANNEL_ADD_PEOPLE, title, {channelId});
-            return;
-        }
-        await dismissBottomSheet();
-        showModal(Screens.CHANNEL_ADD_PEOPLE, title, {channelId});
-    }, [intl, channelId, inModal]);
+const enhanced = withObservables([], ({database}: WithDatabaseArgs) => {
+    return {
+        currentChannel: observeCurrentChannel(database),
+    };
+});
 
-    return (
-        <OptionBox
-            containerStyle={containerStyle}
-            iconName='account-plus-outline'
-            onPress={onAddPeople}
-            testID={testID}
-            text={intl.formatMessage({id: 'intro.add_people', defaultMessage: 'Add People'})}
-        />
-    );
-};
-
-export default AddPeopleBox;
+export default withDatabase(enhanced(AddPeopleBox));
