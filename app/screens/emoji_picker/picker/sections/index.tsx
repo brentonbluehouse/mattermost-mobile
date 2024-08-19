@@ -106,7 +106,7 @@ const emptyEmoji: EmojiAlias = {
     aliases: [],
 };
 
-const ImageEmoji = ({file, imageUrl, onEmojiPress, path}: ImageEmojiProps) => {
+export const ImageEmoji = ({file, imageUrl, onEmojiPress, path}: ImageEmojiProps) => {
     const onPress = useCallback(() => {
         onEmojiPress('');
     }, [onEmojiPress]);
@@ -155,7 +155,7 @@ const EmojiSections = ({customEmojis, customEmojisEnabled, file, imageUrl, onEmo
 
             let data: EmojiAlias[][];
             switch (category) {
-                case 'custom': {
+                case 'custom':{
                     const builtInCustom = emojiIndices.map(fillEmoji.bind(null, 'custom'));
 
                     // eslint-disable-next-line max-nested-callbacks
